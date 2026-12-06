@@ -9,6 +9,15 @@ updates:
       timezone: Europe/London
     cooldown:
       default-days: 7
+    groups:
+      npm-dev-routine:
+        applies-to: version-updates
+        dependency-type: development
+        update-types: [minor, patch]
+      npm-prod-routine:
+        applies-to: version-updates
+        dependency-type: production
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
@@ -24,3 +33,11 @@ updates:
         patterns:
           - "github/codeql-action"
           - "github/codeql-action/*"
+      actions-routine:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "github/codeql-action"
+          - "github/codeql-action/*"
+        update-types: [minor, patch]
