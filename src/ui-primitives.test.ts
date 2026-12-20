@@ -6,6 +6,7 @@ import {
   createUiButton,
   createUiCard,
   createUiDivider,
+  createUiLiveMessage,
   createUiStack,
   createUiText,
 } from "./ui-primitives";
@@ -44,5 +45,24 @@ describe("reusable UI primitives", () => {
     assert.equal(divider.tagName, "HR");
     button.click();
     assert.equal(activated, true);
+  });
+
+  it("creates accessible live messages with text content instead of markup", () => {
+    const document = createDocument();
+    const message = createUiLiveMessage(document, "<img src=x onerror=alert(1)>", {
+      className: "snackbar snackbar--success",
+      role: "status",
+      live: "polite",
+      atomic: true,
+      tabIndex: 0,
+    });
+
+    assert.equal(message.tagName, "DIV");
+    assert.equal(message.getAttribute("role"), "status");
+    assert.equal(message.getAttribute("aria-live"), "polite");
+    assert.equal(message.getAttribute("aria-atomic"), "true");
+    assert.equal(message.getAttribute("tabindex"), "0");
+    assert.equal(message.textContent, "<img src=x onerror=alert(1)>");
+    assert.equal(message.querySelector("img"), null);
   });
 });

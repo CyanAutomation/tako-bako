@@ -53,16 +53,28 @@ function mountTestPuzzle(
   const listeners = new Map<string, (event: never) => void>();
   let href = `https://example.test/?seed=${seed}&mode=challenge&tier=beginner&level=1`;
   let focusedSelector: string | undefined;
+  let markup = "";
+  let redrawCount = 0;
   const historyWrites: string[] = [];
   const challengeMenuButton = { focus: () => { focusedSelector = "#challenge-menu"; } };
   const root = {
-    innerHTML: "",
+    get innerHTML() { return markup; },
+    set innerHTML(value: string) { markup = value; redrawCount += 1; },
+    get redrawCount() { return redrawCount; },
     addEventListener: (name: string, listener: (event: never) => void) => listeners.set(name, listener),
-    querySelector: (selector: string) => selector === "#challenge-menu"
-      ? challengeMenuButton
-      : selector.startsWith('[data-clue-id="')
-        ? { focus: () => { focusedSelector = selector; } }
-        : null,
+    querySelector: (selector: string) => {
+      if (selector === "#challenge-menu") return challengeMenuButton;
+      if (selector.startsWith('[data-clue-id="')) return { focus: () => { focusedSelector = selector; } };
+      if (selector === ".snackbar") {
+        const id = /<div class="snackbar [^"]+"[^>]*data-snackbar-id="(\d+)"[^>]*>[\s\S]*?<\/div>/.exec(markup)?.[1];
+        if (!id) return null;
+        return {
+          dataset: { snackbarId: id },
+          remove: () => { markup = markup.replace(/<div class="snackbar [^"]+"[^>]*data-snackbar-id="\d+"[^>]*>[\s\S]*?<\/div>/, ""); },
+        };
+      }
+      return null;
+    },
   };
   const storage = new Map<string, string>(Object.entries(initialStorage));
   const sessionStorage = new Map<string, string>();
@@ -508,7 +520,9 @@ describe("answer verification navigation", () => {
 
     assert.match(app.root.innerHTML, /class="snackbar snackbar--success"[^>]*>Puzzle link copied\./);
     assert.doesNotMatch(app.root.innerHTML, /class="status status--success"/);
+    const redrawCount = app.root.redrawCount;
     context.mock.timers.tick(5500);
+    assert.equal(app.root.redrawCount, redrawCount);
     assert.doesNotMatch(app.root.innerHTML, /class="snackbar/);
   });
 
