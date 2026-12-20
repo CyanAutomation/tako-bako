@@ -29,6 +29,7 @@ import {
 } from "./feedback";
 import { shouldRecordPuzzleAbandoned } from "./puzzle-lifecycle";
 import { createSnackbarController } from "./snackbar";
+import { createSnackbarRegion } from "./ui-components/snackbar";
 import { applyDisclosureToggle } from "./disclosure-state";
 import { findOverlappingBlocker } from "./snackbar-placement";
 import type { A2uiSurfaceMount } from "./a2ui/mount";
@@ -51,7 +52,8 @@ let board: Board = {};
 let loading = false;
 let message = "Choose your next puzzle when you are ready.";
 let messageTone: StatusTone = "neutral";
-const snackbar = createSnackbarController({ onExpire: () => render() });
+const snackbarRegion = createSnackbarRegion(root);
+const snackbar = createSnackbarController({ onExpire: () => snackbarRegion.update(undefined) });
 let difficultyUnavailable = false;
 let puzzleLoadFailed = false;
 let undoStack: Board[] = [];
@@ -485,6 +487,7 @@ function render(): void {
     challengeOptionsOpen,
     sharedPuzzleOpen,
   });
+  snackbarRegion.update(snackbar.current);
   if (a2uiSurfaces) a2uiSurfaces.mount(root, { puzzle, clueStrategies, hintCoach, learningRecommendation });
   else if (puzzle && (hintCoach || learningRecommendation || puzzle.clues.some(clue => clue.strategy) || Object.keys(clueStrategies).length > 0)) {
     loadA2uiSurfaces();

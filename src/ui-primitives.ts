@@ -1,6 +1,8 @@
 export type UiStackDirection = "horizontal" | "vertical";
 export type UiTextVariant = "body" | "caption";
 export type UiBadgeTone = "neutral" | "success" | "warning";
+export type UiLiveRole = "status" | "alert";
+export type UiLivePoliteness = "polite" | "assertive" | "off";
 
 function appendChildren(target: HTMLElement, children: readonly Node[]): void {
   for (const child of children) target.appendChild(child);
@@ -32,6 +34,34 @@ export function createUiText(
   text.className = `ui-text ui-text--${variant}`;
   text.textContent = value;
   return text;
+}
+
+/** A safe, accessible live-message primitive for transient and persistent feedback. */
+export function createUiLiveMessage(
+  document: Document,
+  value: string,
+  {
+    role = "status",
+    live = "polite",
+    atomic = true,
+    className = "",
+    tabIndex,
+  }: {
+    role?: UiLiveRole;
+    live?: UiLivePoliteness;
+    atomic?: boolean;
+    className?: string;
+    tabIndex?: number;
+  } = {},
+): HTMLDivElement {
+  const message = document.createElement("div");
+  message.className = className;
+  message.setAttribute("role", role);
+  message.setAttribute("aria-live", live);
+  message.setAttribute("aria-atomic", String(atomic));
+  if (tabIndex !== undefined) message.setAttribute("tabindex", String(tabIndex));
+  message.textContent = value;
+  return message;
 }
 
 /** A compact visual label that remains ordinary, readable text. */

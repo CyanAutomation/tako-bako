@@ -44,6 +44,29 @@ test("a player can start a challenge puzzle and mark a grid cell", async ({ page
   expect(pageErrors).toEqual([]);
 });
 
+test("snackbar expiry preserves the focused grid cell and arrow navigation", async ({ page }) => {
+  await page.clock.install();
+  await mockPuzzleApis(page);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Beginner Level 1" }).click();
+  await expect(page.getByRole("heading", { name: "Tournament Order" })).toBeVisible();
+
+  const firstCell = page.locator('[data-square="club|Aki|Lions"]');
+  await firstCell.click();
+  await page.getByRole("button", { name: "Clear Club grid" }).click();
+  await page.getByRole("button", { name: "Clear grid" }).click();
+  await expect(page.locator(".snackbar")).toHaveCount(1);
+
+  await firstCell.focus();
+  await page.clock.fastForward(5500);
+
+  await expect(page.locator(".snackbar")).toHaveCount(0);
+  await expect(firstCell).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator('[data-square="club|Aki|Wolves"]')).toBeFocused();
+});
+
 test("[TB-URL-04] browser Back returns to the landing page after starting a challenge", async ({ page }) => {
   await mockPuzzleApis(page);
   await page.goto("/");
