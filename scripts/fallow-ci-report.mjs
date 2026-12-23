@@ -1,3 +1,5 @@
+import process from 'node:process';
+import console from 'node:console';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
