@@ -31,7 +31,7 @@
     "@types/node": "^26.6.12",
     "@vercel/node": "^40.0.0",
     "eslint": "^10.17.0",
-    "fallow": "3.58.0",
+    "fallow": "3.59.1",
     "linkedom": "0.18.15",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@6.0.2",
