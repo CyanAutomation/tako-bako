@@ -1,5 +1,10 @@
 # Instructions for coding agents
 
+## Programmatic capability parity
+
+- For each meaningful user-visible data read or domain action, provide a documented, typed, tested programmatic equivalent where appropriate. Share domain logic, validation, and authorization across callers. Do not weaken authorization, expose privileged operations outside existing authorization/trust boundaries, or add endpoints for presentation-only behavior. New features should demonstrate parity or document a concise rationale.
+- The browser game uses the existing Vercel API handlers for generation, answer checks, hints, and feedback; preserve signed puzzle-token checks and existing route contracts.
+
 ## Fallow changed-code audit (advisory)
 
 - Use the repository's supported Node version and install locked dependencies with `npm ci`.
